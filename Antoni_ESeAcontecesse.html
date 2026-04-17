@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E Se Acontecesse? — Antoni</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg: #020818;
+  --card: #0b1a2e;
+  --border: #1e3a5f;
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --gold: #fbbf24;
+  --green: #34d399;
+  --red: #f87171;
+  --text: #f0f6ff;
+  --muted: #7a8fa8;
+  --radius: 18px;
+
+  /* ── TAMANHOS DE FONTE ── */
+  --fs-tag:    15px;
+  --fs-fact:   17px;
+  --fs-q:      22px;
+  --fs-opt:    19px;
+  --fs-fb:     18px;
+  --fs-exp:    17px;
+  --fs-tip:    16px;
+  --fs-hud:    15px;
+  --fs-prog:   15px;
+  --fs-btn:    16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#stars { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+
+.content {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 28px 20px 100px;
+  min-height: 100vh;
+}
+
+/* ── HUD ── */
+.hud {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; max-width: 760px;
+  margin-bottom: 28px; gap: 12px; flex-wrap: wrap;
+}
+.hud-badge {
+  background: #0a1628;
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  padding: 9px 20px;
+  font-family: 'Orbitron', monospace;
+  font-size: var(--fs-hud);
+  color: var(--accent);
+  letter-spacing: 1.2px;
+  text-shadow: 0 0 8px var(--accent);
+}
+.hud-pts {
+  font-family: 'Orbitron', monospace;
+  font-size: var(--fs-hud);
+  color: var(--gold);
+  text-shadow: 0 0 10px var(--gold);
+}
+
+/* ── PROGRESS ── */
+.prog-wrap { width: 100%; max-width: 760px; margin-bottom: 24px; }
+.prog-info { display: flex; justify-content: space-between; font-size: var(--fs-prog); color: var(--muted); margin-bottom: 8px; }
+.prog-bar { height: 10px; background: rgba(255,255,255,.06); border-radius: 99px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px; transition: width .5s; box-shadow: 0 0 12px rgba(0,212,255,.5); }
+
+/* ── TITLE ── */
+.title-screen {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; max-width: 680px;
+  animation: fadeUp .7s ease;
+}
+.title-screen .icon { font-size: 90px; margin-bottom: 18px; animation: float 4s ease-in-out infinite; }
+.title-screen h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(26px, 6vw, 46px);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), #a78bfa, var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 10px; line-height: 1.2;
+}
+.title-screen .sub {
+  color: var(--muted); font-size: 18px;
+  margin-bottom: 12px; line-height: 1.7;
+}
+.title-screen .sub strong { color: var(--accent); }
+.title-screen .credito {
+  background: rgba(251,191,36,.08);
+  border: 1px solid rgba(251,191,36,.25);
+  border-radius: 12px;
+  padding: 14px 20px;
+  font-size: 16px;
+  color: #fde68a;
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+.btn-start {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border: none; border-radius: 14px;
+  padding: 18px 56px;
+  font-family: 'Orbitron', monospace;
+  font-size: 17px; font-weight: 700;
+  cursor: pointer; letter-spacing: 1px;
+  transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 0 36px rgba(0,212,255,.3);
+}
+.btn-start:hover { transform: translateY(-3px); box-shadow: 0 0 56px rgba(0,212,255,.5); }
+
+/* ── QUESTION CARD ── */
+.q-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 32px;
+  width: 100%; max-width: 760px;
+  animation: fadeUp .45s ease;
+  box-shadow: 0 0 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+.q-subject {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,212,255,.1);
+  border: 1px solid rgba(0,212,255,.3);
+  border-radius: 99px; padding: 6px 18px;
+  font-size: var(--fs-tag); color: var(--accent);
+  font-weight: 700; margin-bottom: 20px;
+  letter-spacing: .5px;
+}
+
+/* CAIXA "E SE..." */
+.what-if-box {
+  background: linear-gradient(135deg, rgba(124,58,237,.15), rgba(0,212,255,.08));
+  border: 2px solid rgba(124,58,237,.35);
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+}
+.what-if-label {
+  font-family: 'Orbitron', monospace;
+  font-size: 13px; color: #a78bfa;
+  letter-spacing: 2px; margin-bottom: 10px;
+}
+.what-if-text {
+  font-size: var(--fs-fact);
+  color: #c4b5fd; line-height: 1.7;
+  font-style: italic;
+}
+
+.q-text {
+  font-size: var(--fs-q);
+  font-weight: 800; line-height: 1.5;
+  color: #fff; margin-bottom: 24px;
+}
+
+/* ── OPTIONS ── */
+.options { display: flex; flex-direction: column; gap: 14px; }
+.opt {
+  display: flex; align-items: flex-start; gap: 16px;
+  background: rgba(255,255,255,.03);
+  border: 2px solid rgba(255,255,255,.08);
+  border-radius: 14px; padding: 18px 20px;
+  cursor: pointer; transition: all .2s;
+  text-align: left; font-family: inherit;
+  color: var(--text); font-size: var(--fs-opt);
+  line-height: 1.5; width: 100%;
+}
+.opt:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(0,212,255,.07);
+  transform: translateX(5px);
+  box-shadow: -4px 0 0 var(--accent);
+}
+.opt .let {
+  min-width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.07);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 15px;
+  flex-shrink: 0; transition: all .2s;
+  font-family: 'Orbitron', monospace;
+}
+.opt.correct { border-color: var(--green); background: rgba(52,211,153,.12); }
+.opt.correct .let { background: var(--green); color: #022c22; }
+.opt.wrong   { border-color: var(--red);   background: rgba(248,113,113,.09); }
+.opt.wrong .let { background: var(--red); color: #fff; }
+.opt:disabled { cursor: default; }
+
+/* ── FEEDBACK ── */
+.feedback {
+  margin-top: 24px; border-radius: 14px;
+  padding: 22px; display: none;
+  animation: fadeUp .3s ease;
+  font-size: var(--fs-fb); line-height: 1.7;
+}
+.feedback.show { display: block; }
+.feedback.ok   { background: rgba(52,211,153,.08); border: 1px solid rgba(52,211,153,.35); color: #6ee7b7; }
+.feedback.fail { background: rgba(248,113,113,.07); border: 1px solid rgba(248,113,113,.25); color: #fca5a5; }
+.feedback .fb-head { font-size: 19px; font-weight: 800; margin-bottom: 10px; }
+.feedback .fb-exp {
+  margin-top: 14px; padding: 14px 16px;
+  background: rgba(255,255,255,.04); border-radius: 10px;
+  color: #93c5fd; font-size: var(--fs-exp); line-height: 1.7;
+}
+.feedback .fb-exp::before { content: "🔬 "; }
+.feedback .fb-tip {
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  color: #c4b5fd; font-size: var(--fs-tip);
+}
+.feedback .fb-tip::before { content: "💡 Curiosidade: "; font-weight: 800; }
+
+/* ── NEXT BTN ── */
+.btn-next {
+  margin-top: 22px; width: 100%; padding: 18px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border: none; border-radius: 14px;
+  font-family: 'Orbitron', monospace;
+  font-size: var(--fs-btn); font-weight: 700;
+  cursor: pointer; letter-spacing: 1px;
+  transition: opacity .2s, transform .15s;
+  box-shadow: 0 0 24px rgba(0,212,255,.2);
+  display: none;
+}
+.btn-next.show { display: block; animation: fadeUp .3s ease; }
+.btn-next:hover { opacity: .9; transform: translateY(-1px); }
+
+/* ── COMBO ── */
+.combo-toast {
+  position: fixed; top: 22px; right: 22px;
+  background: linear-gradient(135deg, var(--gold), #f97316);
+  color: #1a0a00; font-family: 'Orbitron', monospace;
+  font-weight: 900; font-size: 17px;
+  padding: 12px 22px; border-radius: 99px;
+  box-shadow: 0 0 32px rgba(251,191,36,.5);
+  opacity: 0; transform: scale(.7) translateY(-10px);
+  transition: all .35s cubic-bezier(.34,1.56,.64,1);
+  z-index: 1000; pointer-events: none;
+}
+.combo-toast.show { opacity: 1; transform: scale(1) translateY(0); }
+
+/* ── FINISH ── */
+.finish-screen {
+  display: none; flex-direction: column; align-items: center;
+  text-align: center; max-width: 720px; width: 100%;
+  animation: fadeUp .6s ease;
+}
+.finish-screen.show { display: flex; }
+.finish-screen .rocket { font-size: 80px; animation: float 2.5s ease-in-out infinite; margin-bottom: 18px; }
+.finish-screen h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(22px, 4.5vw, 36px); font-weight: 900;
+  background: linear-gradient(135deg, var(--gold), #f97316, #ec4899);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 10px;
+}
+.finish-screen .fmsg { color: var(--muted); font-size: 18px; margin-bottom: 30px; line-height: 1.7; }
+.finish-screen .fmsg strong { color: var(--text); }
+
+.cert {
+  background: linear-gradient(135deg, #0a1628, #0d1f3c);
+  border: 2px solid var(--gold); border-radius: var(--radius);
+  padding: 34px 44px; margin-bottom: 30px; width: 100%;
+  box-shadow: 0 0 50px rgba(251,191,36,.12);
+  position: relative; overflow: hidden;
+}
+.cert::before { content: '🌌'; position: absolute; font-size: 140px; opacity: .04; top: -10px; right: -10px; }
+.cert .ct { font-family: 'Orbitron', monospace; font-size: 12px; color: var(--gold); letter-spacing: 3px; margin-bottom: 12px; }
+.cert .cn { font-family: 'Orbitron', monospace; font-size: clamp(22px,4vw,32px); font-weight: 900; color: #fff; margin-bottom: 8px; }
+.cert .cs { color: #94a3b8; font-size: 16px; line-height: 1.6; }
+.cert .cp { font-family: 'Orbitron', monospace; font-size: 56px; font-weight: 900; color: var(--gold); margin: 18px 0 4px; text-shadow: 0 0 32px rgba(251,191,36,.5); }
+.cert .cpl { color: var(--muted); font-size: 15px; }
+
+.res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 12px; width: 100%; margin-bottom: 30px; }
+.res-chip { border-radius: 12px; padding: 14px 10px; font-size: 13px; text-align: center; }
+.res-chip .ri { font-size: 22px; }
+.res-chip .rl { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.4; }
+.res-chip.ok   { border: 1px solid rgba(52,211,153,.4); background: rgba(52,211,153,.07); }
+.res-chip.fail { border: 1px solid rgba(248,113,113,.35); background: rgba(248,113,113,.05); }
+
+.btn-restart {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border: none; border-radius: 14px;
+  padding: 16px 48px;
+  font-family: 'Orbitron', monospace; font-size: 16px; font-weight: 700;
+  cursor: pointer; letter-spacing: 1px;
+  box-shadow: 0 0 32px rgba(0,212,255,.22);
+  transition: transform .2s;
+}
+.btn-restart:hover { transform: translateY(-2px); }
+
+/* ── PARTICLES ── */
+.particle {
+  position: fixed; pointer-events: none; z-index: 500;
+  border-radius: 2px;
+  animation: fall var(--dur,1.2s) ease-in forwards;
+}
+@keyframes fall { 0%{transform:translateY(-10px) rotate(0deg);opacity:1} 100%{transform:translateY(105vh) rotate(720deg);opacity:0} }
+
+/* ── ANIMS ── */
+@keyframes fadeUp   { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+@keyframes float    { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+@keyframes shake    { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 60%{transform:translateX(7px)} }
+.card-shake { animation: shake .4s ease; }
+
+@media(max-width:520px){
+  .q-card { padding: 22px 16px; }
+  :root { --fs-q: 20px; --fs-opt: 17px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="combo-toast" id="comboToast">🔥 COMBO x<span id="comboNum">2</span>!</div>
+
+<div class="content">
+
+  <!-- ── TITLE ── -->
+  <div class="title-screen" id="titleScreen">
+    <div class="icon">🤔</div>
+    <h1>E SE ACONTECESSE?</h1>
+    <p class="sub">Perguntas do tipo <strong>e se...</strong> sobre o universo.<br>Do jeito que o Comandante Antoni pensa.</p>
+    <div class="credito">
+      ✨ Essas perguntas foram inspiradas nas questões que o próprio Antoni trouxe para a sessão.<br>
+      <strong>Saturno flutuaria? O Sol apagaria? O que a espaguetificação faz com você?</strong>
+    </div>
+    <button class="btn-start" onclick="startGame()">INICIAR MISSÃO →</button>
+  </div>
+
+  <!-- ── HUD ── -->
+  <div class="hud" id="hud" style="display:none">
+    <div class="hud-badge" id="phaseLabel">🤔 E SE ACONTECESSE?</div>
+    <div class="hud-pts">⭐ <span id="scoreHud">0</span> pts</div>
+  </div>
+
+  <!-- ── PROGRESS ── -->
+  <div class="prog-wrap" id="progWrap" style="display:none">
+    <div class="prog-info">
+      <span id="progLabel">Questão 1 de 9</span>
+      <span id="progPct">0%</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- ── QUIZ AREA ── -->
+  <div id="quizArea" style="width:100%;max-width:760px;"></div>
+
+  <!-- ── FINISH ── -->
+  <div class="finish-screen" id="finishScreen">
+    <div class="rocket">🚀</div>
+    <h1 id="finTitle">MISSÃO CUMPRIDA!</h1>
+    <p class="fmsg" id="finMsg"></p>
+    <div class="cert">
+      <div class="ct">✦ Certificado de Explorador Espacial ✦</div>
+      <div class="cn">Comandante Antoni</div>
+      <div class="cs">dominou as perguntas impossíveis<br><em>"E Se Acontecesse?" — Física do Cotidiano Cósmico</em></div>
+      <div class="cp" id="finalPts">0</div>
+      <div class="cpl">pontos conquistados</div>
+    </div>
+    <div class="res-grid" id="resGrid"></div>
+    <button class="btn-restart" onclick="restartGame()">🔄 JOGAR NOVAMENTE</button>
+  </div>
+
+</div>
+
+<script>
+/* ── STARFIELD ── */
+(function(){
+  const c=document.getElementById('stars'),ctx=c.getContext('2d');
+  let w,h,stars=[];
+  function init(){
+    w=c.width=window.innerWidth; h=c.height=window.innerHeight;
+    stars=Array.from({length:220},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+.4,a:Math.random(),da:(Math.random()*.005+.002)*(Math.random()<.5?1:-1)}));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    stars.forEach(s=>{s.a+=s.da;if(s.a<=0||s.a>=1)s.da=-s.da;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(200,220,255,${s.a})`;ctx.fill();});
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',init); init(); draw();
+})();
+
+/* ══════════════════════════════════════════
+   QUESTÕES
+══════════════════════════════════════════ */
+const questions = [
+  {
+    tag: "🪣 Flutuabilidade Planetária",
+    whatif: "Imagina um balde gigante — maior do que o Sistema Solar inteiro — cheio de água. Você pega todos os planetas e joga lá dentro, um por um.",
+    q: "Qual planeta do Sistema Solar boiaria nesse balde gigante de água?",
+    opts: [
+      "Júpiter — por ser o maior de todos.",
+      "Marte — por ser pequeno e leve.",
+      "Saturno — sua densidade média é menor que a da água.",
+      "Netuno — por estar muito longe do Sol e ser mais frio."
+    ],
+    a: 2,
+    exp: "Saturno tem densidade média de apenas 0,69 g/cm³ — a água tem 1 g/cm³. Isso significa que, se existisse um oceano grande o suficiente, Saturno boiaria como uma bola de isopor! Todos os outros planetas afundariam — são muito mais densos.",
+    tip: "Os anéis de Saturno são compostos principalmente de gelo e rocha, e têm apenas poucos metros de espessura — apesar de se estenderem por centenas de milhares de quilômetros!"
+  },
+  {
+    tag: "🍝 Espaguetificação",
+    whatif: "Você está flutuando no espaço e, infelizmente, começa a se aproximar de um buraco negro. Você sente que algo está errado...",
+    q: "O que acontece com o seu corpo ao cair em um buraco negro?",
+    opts: [
+      "Você congela instantaneamente por causa do frio extremo do espaço.",
+      "Você explode por causa da pressão enorme do buraco negro.",
+      "Você é esticado como um fio de espaguete — a gravidade puxa seus pés muito mais forte do que sua cabeça.",
+      "Você vira energia pura e some do universo."
+    ],
+    a: 2,
+    exp: "A 'espaguetificação' é real! A diferença de gravidade entre seus pés (mais próximos) e sua cabeça (mais distante) é tão gigantesca que ela literalmente te estica em um fio comprido — até você se desintegrar em átomos. Os físicos chamam esse efeito de 'força de maré'.",
+    tip: "Ao cruzar o horizonte de eventos — o ponto sem retorno —, do ponto de vista de quem olha de fora, você parece congelar e ficar cada vez mais vermelho, nunca realmente 'entrando'. O tempo para você e o tempo para o observador são completamente diferentes."
+  },
+  {
+    tag: "💧 Apagar o Sol com Água?",
+    whatif: "Você tem uma bola de água do tamanho de Júpiter. Você a joga direto no Sol. Faz sentido, né? Água apaga fogo...",
+    q: "Uma bola de água do tamanho de Júpiter jogada no Sol apagaria o Sol?",
+    opts: [
+      "Sim! Água sempre apaga fogo, independente do tamanho.",
+      "Sim, mas levaria décadas para o Sol apagar completamente.",
+      "Não — o Sol não é um fogo comum. É fusão nuclear. A água viraria combustível e o Sol ficaria ainda maior.",
+      "Não — a água evaporaria antes de chegar, sem afetar o Sol."
+    ],
+    a: 2,
+    exp: "O Sol não é uma fogueira — é uma usina de fusão nuclear. Para apagar uma fogueira, você tira o oxigênio e resfria o combustível. No Sol não existe esse mecanismo. A água (H₂O) ao chegar no Sol seria destruída em hidrogênio e oxigênio — e o hidrogênio extra viraria mais combustível para a fusão, fazendo o Sol crescer!",
+    tip: "A única forma 'natural' de apagar o Sol seria esperar ~5 bilhões de anos — quando ele consumir todo o hidrogênio e se tornar uma anã branca. Ou então jogar nele algo grande o suficiente para transformá-lo em buraco negro."
+  },
+  {
+    tag: "🧊 Planeta de Gelo vs Sol",
+    whatif: "Agora você tem um planeta inteiro feito de gelo — do tamanho do próprio Sol. Você o lança em rota de colisão direta com o Sol.",
+    q: "Um planeta de gelo do tamanho do Sol, ao colidir com o Sol, o apagaria?",
+    opts: [
+      "Sim — tanto gelo de uma vez esfriaria o Sol completamente.",
+      "Sim — a água resultante do gelo derretido apagaria a fusão nuclear.",
+      "Não — antes mesmo de chegar, o gelo derreteria e viraria vapor. E o hidrogênio extra alimentaria o Sol, deixando-o maior e mais quente.",
+      "Não — os dois se aniquilariam mutuamente e ambos desapareceriam."
+    ],
+    a: 2,
+    exp: "Antes de chegar perto, o calor imenso do Sol derreteria e vaporizaria todo o gelo — transformando-o em hidrogênio e oxigênio. O hidrogênio é exatamente o combustível da fusão solar. Resultado: o Sol ficaria maior, mais brilhante e mais quente. É como jogar gasolina numa fogueira pensando que vai apagar.",
+    tip: "O Sol já consumiu cerca de metade de seu hidrogênio em ~4,6 bilhões de anos. Ele tem combustível para mais ~5 bilhões de anos antes de começar a se transformar."
+  },
+  {
+    tag: "🚶 Caminhar em Júpiter",
+    whatif: "Você é um astronauta supercorajoso. Você decide pousar em Júpiter e caminhar pela sua 'superfície'.",
+    q: "O que aconteceria se você tentasse pousar e caminhar na superfície de Júpiter?",
+    opts: [
+      "Você andaria normalmente — Júpiter tem superfície sólida, só que coberta por nuvens.",
+      "Você afundaria — Júpiter não tem superfície sólida. É gás até o núcleo, e a pressão e temperatura crescem até te destruir.",
+      "Você flutuaria sobre as nuvens, pois a gravidade de Júpiter é menor que a da Terra.",
+      "Você seria eletrizado imediatamente pelos raios constantes das tempestades de Júpiter."
+    ],
+    a: 1,
+    exp: "Júpiter não tem superfície sólida para pousar! É uma bola gigante de gás. Você atravessaria as nuvens e continuaria afundando — a pressão e a temperatura aumentando continuamente. No núcleo, a pressão é tão extrema que o hidrogênio vira metal líquido. Você seria destruído muito antes de chegar lá.",
+    tip: "A Grande Mancha Vermelha de Júpiter é uma tempestade maior que a Terra que dura há mais de 350 anos. Os ventos chegam a 600 km/h — mas sem superfície para fazer a tempestade dissipar, ela simplesmente continua."
+  },
+  {
+    tag: "🌍 Terra Para de Girar",
+    whatif: "De repente, como num passe de mágica, a Terra para completamente de girar. Tudo está normal — exceto que a rotação parou instantaneamente.",
+    q: "Se a Terra parasse de girar de repente, o que aconteceria com tudo que está na superfície?",
+    opts: [
+      "Nada. Só o dia e a noite mudariam — metade do planeta ficaria sempre claro e a outra sempre escuro.",
+      "Tudo seria arremessado para o leste a ~1.600 km/h — a velocidade que a superfície do equador já tem. Cidades, oceanos e atmosfera virariam projéteis.",
+      "A gravidade dobraria instantaneamente e tudo ficaria preso ao chão.",
+      "O núcleo da Terra pararia de gerar campo magnético e seríamos destruídos pela radiação solar."
+    ],
+    a: 1,
+    exp: "A superfície no equador viaja a ~1.670 km/h por causa da rotação. Se tudo parar de golpe, a inércia manteria tudo se movendo a essa velocidade — cidades, oceanos e a atmosfera voariam para o leste como projéteis. Seria uma catástrofe global instantânea. Os oceanos formariam tsunamis continentais.",
+    tip: "A Terra está desacelerando muito lentamente por causa da força de maré da Lua — cerca de 1,4 milissegundo por século. Daqui a bilhões de anos, um dia terrestre duraria ~1.000 horas atuais."
+  },
+  {
+    tag: "⚫ Pedra no Buraco Negro",
+    whatif: "Você está a uma distância segura de um buraco negro e lança uma pedra em direção a ele. Você observa ela cair.",
+    q: "O que você veria acontecer com a pedra, do ponto de vista de quem observa de fora?",
+    opts: [
+      "A pedra aceleraria cada vez mais e desapareceria rapidamente para dentro do buraco negro.",
+      "A pedra explodiria ao se aproximar do horizonte de eventos.",
+      "A pedra pareceria desacelerar, congelar no horizonte de eventos e ficar cada vez mais vermelha — nunca parecendo entrar de verdade.",
+      "A pedra se partiria ao meio exatamente na borda do buraco negro."
+    ],
+    a: 2,
+    exp: "A relatividade geral prevê que o tempo passa mais devagar perto de campos gravitacionais intensos. Para o observador externo, a pedra parece desacelerar, congelar no horizonte de eventos e ficar cada vez mais vermelha (redshift gravitacional) — parecendo nunca entrar. Para a própria pedra, ela cruza o horizonte normalmente e continua caindo.",
+    tip: "Essa é uma das previsões mais estranhas de Einstein: o tempo é relativo. Dois observadores podem ver o mesmo evento acontecer de formas completamente diferentes — e ambos estão corretos dentro de seus referenciais."
+  },
+  {
+    tag: "☀️ Como Apagar o Sol?",
+    whatif: "Você é um engenheiro espacial do futuro e sua missão é desligar o Sol. Tecnologia ilimitada. Como faria?",
+    q: "Qual das opções abaixo seria uma forma teoricamente válida de 'apagar' o Sol?",
+    opts: [
+      "Jogar água ou gelo em quantidade suficiente para resfriar o núcleo.",
+      "Retirar o hidrogênio e hélio do Sol continuamente até ele perder massa e a fusão parar — ou comprimir tudo até virar um buraco negro.",
+      "Usar um espelho gigante para bloquear a luz solar de dentro para fora.",
+      "Criar uma explosão nuclear maior que o Sol para 'soprar' as chamas."
+    ],
+    a: 1,
+    exp: "A fusão nuclear depende de pressão e temperatura extremas no núcleo. Para parar: ou você retira o combustível (hidrogênio) — sem ele, a fusão cessa e o Sol 'apaga' lentamente — ou você adiciona massa até ele colapsar num buraco negro. Água e gelo só dariam mais combustível. Uma explosão seria insignificante comparada com a energia do Sol.",
+    tip: "O Sol libera a energia equivalente a 4 bilhões de bombas de hidrogênio por segundo. Qualquer explosão que os humanos conhecem seria completamente invisível comparada com o que o Sol faz naturalmente todo segundo."
+  },
+  {
+    tag: "🌀 Saturno sem Anéis",
+    whatif: "Alguém (muito irresponsável) remove todos os anéis de Saturno. Do nada, eles simplesmente desaparecem.",
+    q: "Se os anéis de Saturno desaparecessem hoje, o que de mais surpreendente se revelaria sobre eles?",
+    opts: [
+      "Que eram sólidos — uma casca rígida ao redor do planeta.",
+      "Que os anéis tinham bilhões de anos — quase tão velhos quanto o Sistema Solar.",
+      "Que os anéis são incrivelmente finos — têm centenas de milhares de km de largura, mas apenas 10 a 100 metros de espessura. E são relativamente jovens — talvez 100 milhões de anos.",
+      "Que os anéis eram ocos por dentro e continham uma atmosfera própria."
+    ],
+    a: 2,
+    exp: "Os anéis de Saturno se estendem por até 300.000 km de largura — mas têm apenas 10 a 100 metros de espessura! Se fossem do tamanho de uma folha de papel A4, seriam mais finos que a própria folha. E eles são relativamente jovens (~100 milhões de anos) — os dinossauros já existiam quando esses anéis se formaram.",
+    tip: "Os anéis estão desaparecendo aos poucos — material cai para Saturno atraído pela gravidade. Estima-se que em ~100 milhões de anos eles serão completamente absorvidos. Tivemos sorte de existir quando eles ainda estão aqui."
+  }
+];
+
+/* ── STATE ── */
+let state = { qIndex:0, score:0, correct:0, combo:0, answered:false, results:[] };
+
+/* ── START ── */
+function startGame(){
+  state = { qIndex:0, score:0, correct:0, combo:0, answered:false, results:[] };
+  document.getElementById('titleScreen').style.display='none';
+  document.getElementById('hud').style.display='flex';
+  document.getElementById('progWrap').style.display='block';
+  document.getElementById('quizArea').style.display='block';
+  renderQ();
+}
+
+/* ── RENDER ── */
+function renderQ(){
+  const q = questions[state.qIndex];
+  const total = questions.length;
+  const pct = Math.round((state.qIndex/total)*100);
+
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progLabel').textContent = `Questão ${state.qIndex+1} de ${total}`;
+  document.getElementById('progPct').textContent = pct+'%';
+  document.getElementById('scoreHud').textContent = state.score;
+  state.answered = false;
+
+  const letters = ['A','B','C','D'];
+  document.getElementById('quizArea').innerHTML = `
+    <div class="q-card">
+      <div class="q-subject">${q.tag}</div>
+      <div class="what-if-box">
+        <div class="what-if-label">🤔 E SE...</div>
+        <div class="what-if-text">${q.whatif}</div>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((o,i)=>`
+          <button class="opt" id="opt${i}" onclick="choose(${i})">
+            <span class="let">${letters[i]}</span>
+            <span>${o}</span>
+          </button>`).join('')}
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-next" id="btnNext" onclick="nextQ()">
+        ${state.qIndex < total-1 ? 'PRÓXIMA QUESTÃO →' : 'VER RESULTADO FINAL 🏆'}
+      </button>
+    </div>`;
+}
+
+/* ── CHOOSE ── */
+function choose(idx){
+  if(state.answered) return;
+  state.answered = true;
+  const q = questions[state.qIndex];
+  const ok = idx === q.a;
+  const letters = ['A','B','C','D'];
+
+  q.opts.forEach((_,i)=>{ document.getElementById('opt'+i).disabled=true; });
+  document.getElementById('opt'+q.a).classList.add('correct');
+  if(!ok) document.getElementById('opt'+idx).classList.add('wrong');
+
+  if(ok){
+    state.combo++; state.correct++;
+    const bonus = state.combo>=3?150:state.combo>=2?120:100;
+    state.score += bonus;
+    state.results.push({label:q.tag, ok:true});
+    document.getElementById('scoreHud').textContent=state.score;
+    showCombo(); spawnParticles();
+
+    const msgs = [
+      `✅ Exatamente! Você pensa como um físico, Comandante! +${bonus} pts`,
+      `✅ Correto! Essa pergunta veio da sua própria cabeça — e você acertou! +${bonus} pts`,
+      `✅ Isso mesmo! Sua curiosidade te levou direto à resposta certa! +${bonus} pts`
+    ];
+    const fb=document.getElementById('feedback');
+    fb.className='feedback show ok';
+    fb.innerHTML=`<div class="fb-head">${msgs[Math.floor(Math.random()*msgs.length)]}</div>
+      <div class="fb-exp">${q.exp}</div>
+      <div class="fb-tip">${q.tip}</div>`;
+  } else {
+    state.combo=0;
+    state.results.push({label:q.tag, ok:false});
+    document.getElementById('scoreHud').textContent=state.score;
+    document.querySelector('.q-card').classList.add('card-shake');
+    setTimeout(()=>document.querySelector('.q-card')?.classList.remove('card-shake'),400);
+
+    const encs = [
+      `⭐ Quase! A lógica fazia sentido — mas a física tem suas próprias regras! A resposta era <strong>${letters[q.a]})</strong>`,
+      `⭐ Boa tentativa! Pensar "e se..." já é metade do caminho. A certa era <strong>${letters[q.a]})</strong>`,
+      `⭐ Raciocínio válido! O universo só é mais estranho do que parece. Era <strong>${letters[q.a]})</strong>`
+    ];
+    const fb=document.getElementById('feedback');
+    fb.className='feedback show fail';
+    fb.innerHTML=`<div class="fb-head">${encs[Math.floor(Math.random()*encs.length)]}</div>
+      <div class="fb-exp">${q.exp}</div>
+      <div class="fb-tip">${q.tip}</div>`;
+  }
+  document.getElementById('btnNext').classList.add('show');
+}
+
+/* ── NEXT ── */
+function nextQ(){
+  state.qIndex++;
+  if(state.qIndex>=questions.length){ showFinish(); }
+  else { renderQ(); }
+}
+
+/* ── FINISH ── */
+function showFinish(){
+  document.getElementById('hud').style.display='none';
+  document.getElementById('progWrap').style.display='none';
+  document.getElementById('quizArea').innerHTML='';
+
+  const fin=document.getElementById('finishScreen');
+  fin.classList.add('show');
+  document.getElementById('finalPts').textContent=state.score;
+
+  const pct=state.correct/questions.length;
+  let title, msg;
+  if(pct===1){
+    title='GABARITO PERFEITO! 🌌';
+    msg='Você acertou TUDO! E a maioria dessas perguntas você mesmo inventou — isso diz muito sobre como você pensa. Você é um cientista nato, Comandante.';
+    spawnParticles(70);
+  } else if(pct>=.77){
+    title='EXPLORADOR ESPACIAL! 🚀';
+    msg=`${state.correct} de ${questions.length} corretos. Impressionante! Sua curiosidade sobre o universo é o que separa um estudante comum de um grande cientista.`;
+  } else if(pct>=.55){
+    title='BOA MISSÃO, COMANDANTE!';
+    msg=`${state.correct} de ${questions.length} corretos. Continue fazendo perguntas como essas — são exatamente as mesmas que os físicos fazem no trabalho deles.`;
+  } else {
+    title='O UNIVERSO É CHEIO DE SURPRESAS!';
+    msg=`${state.correct} de ${questions.length} corretos. O fato de você pensar nessas perguntas já te coloca anos à frente. Continue explorando — cada resposta errada hoje vira conhecimento amanhã.`;
+  }
+
+  document.getElementById('finTitle').textContent=title;
+  document.getElementById('finMsg').textContent=msg;
+
+  document.getElementById('resGrid').innerHTML=state.results.map(r=>`
+    <div class="res-chip ${r.ok?'ok':'fail'}">
+      <div class="ri">${r.ok?'✅':'❌'}</div>
+      <div class="rl">${r.label}</div>
+    </div>`).join('');
+}
+
+/* ── RESTART ── */
+function restartGame(){
+  document.getElementById('finishScreen').classList.remove('show');
+  document.getElementById('hud').style.display='none';
+  document.getElementById('progWrap').style.display='none';
+  document.getElementById('titleScreen').style.display='flex';
+}
+
+/* ── HELPERS ── */
+function showCombo(){
+  if(state.combo<2) return;
+  const t=document.getElementById('comboToast');
+  document.getElementById('comboNum').textContent=state.combo;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000);
+}
+function spawnParticles(n=32){
+  const cols=['#00d4ff','#7c3aed','#fbbf24','#34d399','#f472b6','#a78bfa'];
+  for(let i=0;i<n;i++) setTimeout(()=>{
+    const p=document.createElement('div'); p.className='particle';
+    p.style.left=Math.random()*100+'vw'; p.style.top='-10px';
+    p.style.background=cols[~~(Math.random()*cols.length)];
+    const sz=7+Math.random()*8; p.style.width=sz+'px'; p.style.height=sz+'px';
+    const d=.8+Math.random()*.9; p.style.setProperty('--dur',d+'s');
+    document.body.appendChild(p); setTimeout(()=>p.remove(),d*1000);
+  },i*24);
+}
+</script>
+</body>
+</html>
